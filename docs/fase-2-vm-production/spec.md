@@ -116,7 +116,7 @@ service_callback: ["prometheus_system"]
 - `prometheus` membuka `/metrics`: request, latency, error, 429 dari upstream, token, spend, dan sisa budget per team/key.
 - `prometheus_system` menambah metrik per layanan, termasuk kegagalan Redis dan Postgres.
 - `require_auth_for_metrics_endpoint` tidak diubah. Bawaannya, `/metrics` wajib memakai key.
-- Image yang dipin (`v1.106.4`) tidak mengecek lisensi Enterprise di integrasi Prometheus. Container LiteLLM berjalan dengan satu worker, jadi `PROMETHEUS_MULTIPROC_DIR` tidak diperlukan.
+- Image yang dipin (`v1.108.15`) tidak mengecek lisensi Enterprise di integrasi Prometheus. Container LiteLLM berjalan dengan satu worker, jadi `PROMETHEUS_MULTIPROC_DIR` tidak diperlukan.
 
 Label metrik memuat nama team, alias key, dan user, dan tersimpan di Prometheus DevOps. Ini diterima karena masih di jaringan internal. Bila perlu, label tertentu bisa dikecualikan lewat config.
 
