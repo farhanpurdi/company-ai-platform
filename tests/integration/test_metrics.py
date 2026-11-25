@@ -1,6 +1,6 @@
 """/metrics keeps authentication; only the read-only admin scraper key can read it.
 
-Spec Fase 2 5.3 assumed a plain virtual key gets 200. LiteLLM v1.106.4 answers 401
+Spec Fase 2 5.3 assumed a plain virtual key gets 200. LiteLLM v1.106.4 and v1.108.15 answer 401
 ("Only proxy admin ..."), so the owner chose a `proxy_admin_viewer` service account
 for the scraper. Plain keys must stay rejected, and the scraper must not reach a model.
 """

@@ -16,7 +16,7 @@ def test_prometheus_service_account(name):
         "models": ["company-fast"],
         "rpm_limit": 10,
         "budgets": [{"duration": "30d", "max_usd": 0}],
-        # Plain virtual keys get 401 on /metrics (LiteLLM v1.106.4): only a proxy admin or
+        # Plain virtual keys get 401 on /metrics (LiteLLM v1.106.4 and v1.108.15): only a proxy admin or
         # the read-only admin viewer may scrape. Owner decision on spec Fase 2 5.3.
         "role": "proxy_admin_viewer",
     }
