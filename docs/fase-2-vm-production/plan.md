@@ -6,7 +6,7 @@
 
 **Architecture:** Skrip POSIX sh di host (`scripts/backup.sh`, `scripts/restore.sh`, `scripts/failure-tests.sh`) mengatur container lewat `docker compose`, mengikuti pola `scripts/t10-scan-logs.sh`. Pytest tetap berjalan di container `tools`. Untuk uji yang mematikan container, skrip host menjalankan pytest per fase dan meneruskan key lewat environment. LiteLLM membuka `/metrics` lewat callback Prometheus, dan DevOps memakai key service account `prometheus` ber-budget $0.
 
-**Tech Stack:** Docker Compose v2, GNU Make, POSIX sh, Python 3.12 dengan pytest dan httpx (di container `tools`), PostgreSQL 16 (`pg_dump`/`pg_restore` di container `postgres`), Redis 7, LiteLLM `v1.106.4` yang dipin ke digest.
+**Tech Stack:** Docker Compose v2, GNU Make, POSIX sh, Python 3.12 dengan pytest dan httpx (di container `tools`), PostgreSQL 16 (`pg_dump`/`pg_restore` di container `postgres`), Redis 7, LiteLLM `v1.108.15` yang dipin ke digest.
 
 **Spec:** `docs/fase-2-vm-production/spec.md`
 

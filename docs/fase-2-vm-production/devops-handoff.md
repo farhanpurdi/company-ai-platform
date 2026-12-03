@@ -58,7 +58,7 @@ scrape_configs:
 
 ### Saran alert
 
-Nama metrik diambil dari `/metrics` versi LiteLLM yang dipin (`v1.106.4`). Histogram dipakai dengan akhiran `_bucket`.
+Nama metrik diambil dari `/metrics` versi LiteLLM yang dipin (`v1.108.15`). Histogram dipakai dengan akhiran `_bucket`.
 
 | Kondisi | Metrik | Saran |
 | --- | --- | --- |
