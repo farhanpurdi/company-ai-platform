@@ -1,6 +1,6 @@
 # LiteLLM polos, dikonfigurasi lewat Admin UI
 
-Tanggal: 2026-12-06. Status: menunggu persetujuan pemilik repo.
+Tanggal: 2026-12-06. Status: disetujui pemilik repo.
 
 ## Maksud
 
@@ -28,7 +28,7 @@ Pemilik repo ingin repo ini hanya menjalankan LiteLLM apa adanya. Model, provide
 - `turn_off_message_logging` dan `cache: false` tidak lagi dipaksa dari file. Harga per token tidak lagi dipin di repo, tetapi diisi per model di UI.
 - Callback Prometheus (`/metrics` untuk DevOps) hilang, kecuali diaktifkan lagi lewat UI.
 - Jejak audit di git dan `var/audit.log` hilang.
-- Redis dipakai lewat fallback env LiteLLM (`REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`) untuk spend, budget, dan rate limit. Bila Redis tidak terjangkau saat start, LiteLLM tidak gagal, tetapi diam-diam pindah ke hitungan di memori.
+- Redis dipakai untuk spend, budget, dan rate limit lewat pengaturan `coordination_redis` yang disimpan sekali di database (`POST /coordination_redis/settings`, nilai `os.environ/REDIS_*`), lalu litellm di-restart. Koreksi: fallback env `REDIS_*` milik LiteLLM hanya berjalan bila ada file config, jadi tanpa `config.yaml` Redis diam-diam tidak terpakai sampai langkah ini dilakukan (diverifikasi pada v1.108.15). Bila Redis tidak terjangkau, LiteLLM tidak gagal, tetapi memakai hitungan di memori; cek koneksi lewat `/coordination_redis/settings/test`.
 
 ## Pendekatan
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Versioned pre-commit hook, enabled with `make hooks`. It enforces the CLAUDE.md
 # rules that are cheap to check mechanically before review:
-#   1. no env files, var/ or deploy/certs/ in the commit;
+#   1. no env files, database dumps, var/ or deploy/certs/ in the commit;
 #   2. no raw key on an added line (pattern, plus the real values in deploy/env/*.env);
 #   3. staged shell scripts parse.
 # Matched values are never printed.
@@ -15,7 +15,7 @@ fail() {
 staged="$(git diff --cached --name-only --diff-filter=ACMR)"
 [ -n "$staged" ] || exit 0
 
-forbidden="$(printf '%s\n' "$staged" | grep -E '^(var/|deploy/certs/)|\.env$' || true)"
+forbidden="$(printf '%s\n' "$staged" | grep -E '^(var/|deploy/certs/)|\.env$|\.dump$' || true)"
 [ -z "$forbidden" ] || fail "file berikut tidak boleh di-commit (CLAUDE.md):
 $forbidden"
 

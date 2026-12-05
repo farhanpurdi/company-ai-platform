@@ -3,6 +3,7 @@
 !*.env.example
 deploy/certs/
 var/
+*.dump
 
 # Python
 __pycache__/
