@@ -1,24 +1,6 @@
-# Local profile: mock upstream instead of OpenAI; litellm-a published on
-# 127.0.0.1 only.
+# Local profile: litellm published on 127.0.0.1 only.
 
 services:
-  mock-upstream:
-    image: llm-gateway-mock-upstream
-    build: ../mock_upstream
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/v1/models')"]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-    restart: unless-stopped
-
-  litellm-a:
+  litellm:
     ports:
       - "127.0.0.1:${LITELLM_PORT:-4000}:4000"
-
-  tools:
-    env_file:
-      - path: env/local.env
-        required: false
-    environment:
-      MOCK_URL: http://mock-upstream:8080

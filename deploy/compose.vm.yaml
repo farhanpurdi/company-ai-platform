@@ -1,12 +1,7 @@
-# VM profile: real OpenAI upstream. Users reach litellm-a directly over HTTP;
-# TLS and the network edge belong to DevOps (spec section 10).
+# VM profile: users reach litellm directly over HTTP; TLS and the network edge
+# belong to DevOps.
 
 services:
-  litellm-a:
+  litellm:
     ports:
       - "${LITELLM_PORT:-4000}:4000"
-
-  tools:
-    env_file:
-      - path: env/vm.env
-        required: false
