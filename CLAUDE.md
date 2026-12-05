@@ -1,37 +1,28 @@
-# LiteLLM Pilot Gateway
+# LiteLLM Gateway
 
-Repo pilot gateway LLM internal berbasis LiteLLM Proxy (Fase 0–1). Sumber kebenaran:
+Repo gateway LLM internal berbasis LiteLLM Proxy polos (satu `litellm`, Postgres, Redis; tanpa file konfigurasi). Sumber kebenaran: `docs/superpowers/specs/2026-12-06-litellm-polos-design.md`. Cara menjalankan dan operasi ada di `README.md`.
 
-- Spec: `docs/fase-0-1-pilot/spec.md`
-- Plan implementasi: `docs/fase-0-1-pilot/plan.md`
-- Spec Fase 2: `docs/fase-2-vm-production/spec.md`
-- Plan Fase 2: `docs/fase-2-vm-production/plan.md`
-- Konteks fase dan gate: `docs/referensi/LITELLM_IMPLEMENTATION_GUIDE.md`, `docs/referensi/LLM_GATEWAY_ARCHITECTURE.md`
-
-Bila kode dan spec berbeda, tanyakan dulu. Jangan mengubah diam-diam perilaku yang dikunci spec.
+Bila kode dan desain berbeda, tanyakan dulu.
 
 ## Larangan
 
-- Jangan mencetak, menulis ke file, atau meng-commit nilai `LITELLM_MASTER_KEY`, `LITELLM_SALT_KEY`, `OPENAI_API_KEY`, password Postgres/Redis, atau virtual key mentah. Rujuk lewat env saja.
+- Jangan mencetak, menulis ke file, atau meng-commit nilai `LITELLM_MASTER_KEY`, `LITELLM_SALT_KEY`, password Postgres/Redis, atau virtual key mentah. Rujuk lewat env saja.
 - `deploy/env/*.env` (kecuali `*.env.example`), `var/`, dan `deploy/certs/` tidak pernah di-commit.
 - `LITELLM_SALT_KEY` tidak boleh diganti setelah ada data: kredensial di DB tidak bisa didekripsi lagi. `make init-local` sengaja menolak menimpa `deploy/env/local.env`.
-- Gateway harus fail-closed: jangan aktifkan `allow_requests_on_db_unavailable`, jangan nyalakan response caching, jangan set `LITELLM_LOG=DEBUG` (mencetak body request), dan jangan matikan `fail_closed_budget_enforcement` (tanpa flag itu, request paralel melewati budget).
-- Jangan menulis langsung ke tabel Postgres LiteLLM; perubahan lewat management API.
+- Jangan set `LITELLM_LOG=DEBUG` (mencetak body request).
+- Jangan menulis langsung ke tabel Postgres LiteLLM; perubahan lewat Admin UI atau management API.
 - Jangan `docker compose down -v` atau menghapus volume tanpa diminta: key, team, dan spend ikut hilang.
-- Jangan `make restore` di VM tanpa diminta pemilik repo: isi database diganti isi dump.
+- Jangan `--no-verify`.
+- Jangan push tanpa izin pemilik repo.
 
 ## Cara kerja
 
-- Team, member, budget, dan izin alias diubah di `entitlements/*.yaml`, lalu `make plan` dan `make apply`. Jangan memakai `curl` manual ke management API untuk itu.
-- Semua tool Python berjalan di container `tools`; host cukup Docker dan make. Jangan memasang dependensi ke host.
-- Aktifkan hook pre-commit sekali per clone dengan `make hooks`. Hook menolak file env/`var/`/`deploy/certs/`, key mentah, dan skrip shell yang rusak, lalu menjalankan `make unit`. Jangan melewatinya dengan `--no-verify`.
-- `make unit` tidak butuh stack. `make test` butuh stack lokal hidup (`make up`; `make init-local` hanya sekali).
-- Uji acceptance berbagi state stack (mock, budget, rate limit): jangan menjalankan dua `make test` bersamaan.
-- `make test-failure` (T12, T13, T15) hanya untuk stack lokal dan mematikan Redis/Postgres sementara. `make loadtest` (T16) memakai mock. Jangan jalankan `make test`, `make test-failure`, dan `make loadtest` bersamaan.
-- Ambang T03 (overshoot ≤ 10%), T09 (tanpa fallback di tengah stream), T13 (key yang di-cache ditolak ≤ 300 detik), dan T16 (0 error, selisih p95 token pertama ≤ 1 detik) tidak boleh dilonggarkan, di-skip, atau di-xfail. Kegagalan asli dilaporkan sebagai temuan Gate 2.
-- `gatewayctl` hanya menulis key mentah dari `key issue` ke stdout; semua output lain, termasuk `plan --json` dan `key list`, ke stderr. Script dan test yang mem-parse output harus membaca stderr.
+- Model, provider key, team, member, key, dan budget diatur di Admin UI (`/ui`), bukan lewat file.
+- Host cukup Docker dan make. Jangan memasang dependensi ke host.
+- Aktifkan hook pre-commit sekali per clone dengan `make hooks`. Hook menolak file env/`var/`/`deploy/certs/`, key mentah, dan skrip shell yang rusak.
+- Tanpa file konfigurasi, Redis dipakai lewat pengaturan `coordination_redis` di database (lihat `README.md`). Setelah menyalakan stack, cek log `coordination_redis`.
 
 ## Konvensi
 
-- `docs/**/*.md` dan pesan CLI untuk operator dalam bahasa Indonesia; identifier dan komentar kode dalam bahasa Inggris.
-- Kerja di branch fitur dengan commit kecil per task. Jangan push tanpa izin pemilik repo.
+- `README.md` dan pesan CLI untuk operator dalam bahasa Indonesia; identifier dan komentar kode dalam bahasa Inggris.
+- Kerja di branch fitur dengan commit kecil per task.

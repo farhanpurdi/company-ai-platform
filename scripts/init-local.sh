@@ -28,8 +28,6 @@ trap 'rm -f "$tmp"' EXIT
 	echo "POSTGRES_PASSWORD=$pg_password"
 	echo "REDIS_PASSWORD=$(hex 16)"
 	echo "DATABASE_URL=postgresql://litellm:$pg_password@postgres:5432/litellm"
-	echo "OPENAI_API_KEY=sk-mock-$(hex 8)"
-	echo "OPENAI_API_BASE=http://mock-upstream:8080/v1"
 } >"$tmp"
 chmod 600 "$tmp"
 mv "$tmp" "$ENV_FILE"

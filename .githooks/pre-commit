@@ -1,10 +1,9 @@
 #!/bin/sh
 # Versioned pre-commit hook, enabled with `make hooks`. It enforces the CLAUDE.md
 # rules that are cheap to check mechanically before review:
-#   1. no env files, var/ or deploy/certs/ in the commit;
+#   1. no env files, database dumps, var/ or deploy/certs/ in the commit;
 #   2. no raw key on an added line (pattern, plus the real values in deploy/env/*.env);
-#   3. staged shell scripts parse;
-#   4. `make unit` passes when code, deploy or test files are staged (SKIP_UNIT=1 skips it).
+#   3. staged shell scripts parse.
 # Matched values are never printed.
 set -eu
 
@@ -16,7 +15,7 @@ fail() {
 staged="$(git diff --cached --name-only --diff-filter=ACMR)"
 [ -n "$staged" ] || exit 0
 
-forbidden="$(printf '%s\n' "$staged" | grep -E '^(var/|deploy/certs/)|\.env$' || true)"
+forbidden="$(printf '%s\n' "$staged" | grep -E '^(var/|deploy/certs/)|\.env$|\.dump$' || true)"
 [ -z "$forbidden" ] || fail "file berikut tidak boleh di-commit (CLAUDE.md):
 $forbidden"
 
@@ -42,10 +41,3 @@ fi
 for script in $(printf '%s\n' "$staged" | grep -E '\.sh$|^\.githooks/' || true); do
 	sh -n "$script" || fail "$script tidak lolos sh -n"
 done
-
-if [ "${SKIP_UNIT:-0}" != "1" ] && printf '%s\n' "$staged" | grep -qE '^(gatewayctl|mock_upstream|deploy|tools)/|^Makefile$'; then
-	make -s unit >"$work/unit.log" 2>&1 || {
-		tail -n 20 "$work/unit.log" >&2
-		fail "make unit gagal"
-	}
-fi
