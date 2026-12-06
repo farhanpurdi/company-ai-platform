@@ -50,6 +50,26 @@ docker compose -p llm-gateway-vm -f deploy/compose.yaml -f deploy/compose.vm.yam
 
 Skrip ini membaca master key dari env container dan tidak mencetaknya. Lakukan ulang hanya bila database baru.
 
+## Matikan login `UI_USERNAME`/`UI_PASSWORD` (opsional)
+
+Setelah admin punya akun sendiri, login dengan kredensial dari env bisa dimatikan lewat pengaturan `disable_env_credential_login` di database. User database yang punya password tidak terpengaruh.
+
+**Risiko terkunci:** buat dulu minimal satu user dengan role Proxy Admin yang punya password. Caranya: di `/ui`, buat user baru dengan role Proxy Admin, buka link undangannya, set password, lalu pastikan bisa login dengan email dan password itu. Baru setelah itu matikan login env.
+
+```sh
+docker compose -p llm-gateway-vm -f deploy/compose.yaml -f deploy/compose.vm.yaml --env-file deploy/env/vm.env exec -T litellm python - <<'PY'
+import json, os, urllib.request
+body = {"field_name": "disable_env_credential_login", "field_value": True, "config_type": "general_settings"}
+req = urllib.request.Request("http://localhost:4000/config/field/update", data=json.dumps(body).encode(),
+    headers={"Authorization": "Bearer " + os.environ["LITELLM_MASTER_KEY"], "Content-Type": "application/json"}, method="POST")
+print(urllib.request.urlopen(req).read().decode())
+PY
+```
+
+Pengaturan dibaca saat start, jadi restart litellm (perintah restart di bagian "Aktifkan Redis"). Cek: login `/ui` dengan `UI_USERNAME`/`UI_PASSWORD` harus ditolak, dan login dengan user Proxy Admin tadi harus berhasil.
+
+Bila terkunci, master key tetap bisa dipakai lewat API. Jalankan skrip yang sama dengan `"field_value": False`, lalu restart litellm.
+
 ## Cek Redis
 
 Dua pemeriksaan, keduanya perlu:
