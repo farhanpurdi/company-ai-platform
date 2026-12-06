@@ -14,6 +14,8 @@ make up
 
 Buka `http://127.0.0.1:4000/ui`. Login dengan username `admin` dan password `LITELLM_MASTER_KEY` (dari `deploy/env/local.env`). Tambahkan model dan provider key di UI.
 
+Redis tidak terpakai sampai pengaturannya disimpan sekali ke database. Di lokal itu opsional, kecuali Anda menguji budget atau rate limit. Langkahnya ada di "Setelah `up` pertama di VM", langkah 2; ganti `llm-gateway-vm`, `compose.vm.yaml`, dan `vm.env` dengan `llm-gateway-local`, `compose.local.yaml`, dan `local.env`.
+
 Perintah lain: `make ps`, `make logs ARGS=litellm`, `make down`, `make config`. `make down` tidak menghapus volume.
 
 ## VM
@@ -52,7 +54,7 @@ Perintah lain: `make ps`, `make logs ARGS=litellm`, `make down`, `make config`. 
    docker compose -p llm-gateway-vm -f deploy/compose.yaml -f deploy/compose.vm.yaml --env-file deploy/env/vm.env restart litellm
    ```
 
-   Skrip ini membaca master key dari env container dan tidak mencetaknya. Lakukan ulang hanya bila database baru. Untuk stack lokal, langkah yang sama berlaku dengan `-p llm-gateway-local`, `compose.local.yaml`, dan `local.env`.
+   Skrip ini membaca master key dari env container dan tidak mencetaknya. Lakukan ulang hanya bila database baru.
 
 ## Cek Redis
 
