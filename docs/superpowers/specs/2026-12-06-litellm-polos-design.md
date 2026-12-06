@@ -44,7 +44,7 @@ Pemilik repo ingin repo ini hanya menjalankan LiteLLM apa adanya. Model, provide
 - `docs/` kecuali folder `docs/superpowers/`
 
 **Disisakan dan dirampingkan:**
-- `deploy/compose.yaml`: service `litellm` (image `v1.108.15` dengan digest yang sama, tanpa `--config`, env `STORE_MODEL_IN_DB=True`, `REDIS_*`, `LITELLM_LOG=INFO`), `postgres`, dan `redis`. Volume `pgdata` tetap.
+- `deploy/compose.yaml`: service `litellm` (image `v1.108.26`, jalur LTS 1.108, dipin dengan index digest, tanpa `--config`, env `STORE_MODEL_IN_DB=True`, `REDIS_*`, `LITELLM_LOG=INFO`), `postgres`, dan `redis`. Volume `pgdata` tetap.
 - `deploy/compose.vm.yaml`: port `${LITELLM_PORT:-4000}`. `deploy/compose.local.yaml`: hanya port `127.0.0.1:${LITELLM_PORT:-4000}`, tanpa mock upstream dan `tools`.
 - `deploy/env/*.env.example` dan `scripts/init-local.sh`: tanpa `OPENAI_API_KEY`, `OPENAI_API_BASE`, `LLM_HOST`, atau `LLM_ADMIN_HOST`.
 - Makefile: `up`, `down`, `ps`, `logs`, `init-local`, `hooks`. `ENV` dan nama project tetap sama.

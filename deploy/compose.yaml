@@ -7,7 +7,7 @@
 services:
   litellm:
     # Pinned by index digest.
-    image: ghcr.io/berriai/litellm:v1.108.15@sha256:431c1cc770b6b324cc7458ca842fd0c02c28ba86838ac3e2d013c6cf421696cf
+    image: ghcr.io/berriai/litellm:v1.108.26@sha256:ec551cfe56c7c3366279f0b711afd813ed27c5d190cd23b48160f2d15ced1fdf
     command: ["--port", "4000"]
     environment:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY belum diisi}
