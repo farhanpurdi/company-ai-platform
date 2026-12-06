@@ -17,7 +17,7 @@ Bila kode dan desain berbeda, tanyakan dulu.
 
 ## Cara kerja
 
-- Daftar model GPT-6.2 ada di `deploy/litellm/config.yaml`, tanpa harga. Provider key diambil lewat `os.environ/OPENAI_API_KEY`. Team, member, key, budget, harga, dan model tambahan diatur di Admin UI (`/ui`).
+- Daftar model OpenAI (GPT-6.2 Astra/Sol, GPT-6.1 Terra, GPT-6 Luna) ada di `deploy/litellm/config.yaml`, tanpa harga. Provider key diambil lewat `os.environ/OPENAI_API_KEY`. Team, member, key, budget, harga, dan model tambahan diatur di Admin UI (`/ui`).
 - Host cukup Docker dan make. Jangan memasang dependensi ke host.
 - Aktifkan hook pre-commit sekali per clone dengan `make hooks`. Hook menolak file env/`var/`/`deploy/certs/`, key mentah, dan skrip shell yang rusak.
 - Redis dipakai lewat pengaturan `coordination_redis` di database (lihat `README.md`). Setelah menyalakan stack, cek log `coordination_redis`.

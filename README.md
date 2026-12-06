@@ -1,6 +1,6 @@
 # LiteLLM Gateway
 
-LiteLLM Proxy apa adanya: satu container `litellm`, ditambah Postgres dan Redis. `deploy/litellm/config.yaml` hanya berisi daftar model (GPT-6.2: `gpt-6.2-astra` dan `gpt-6.2-sol`), tanpa harga. Provider key diambil dari env `OPENAI_API_KEY`. Harga, team, member, virtual key, budget, dan model tambahan diatur lewat Admin UI di `/ui`.
+LiteLLM Proxy apa adanya: satu container `litellm`, ditambah Postgres dan Redis. `deploy/litellm/config.yaml` hanya berisi daftar model (`gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna`), tanpa harga. Provider key diambil dari env `OPENAI_API_KEY`. Harga, team, member, virtual key, budget, dan model tambahan diatur lewat Admin UI di `/ui`.
 
 Desain: `docs/superpowers/specs/2026-12-06-litellm-polos-design.md`.
 
@@ -16,7 +16,13 @@ Buka `http://127.0.0.1:4000/ui`. Login dengan username `admin` dan password `LIT
 
 ## Mengubah daftar model
 
-Edit `deploy/litellm/config.yaml`, lalu `make up` (atau `make up ENV=vm`). Model dari file ini tidak bisa diedit atau dihapus di UI. Model yang ditambahkan lewat UI tetap tersimpan di database. Harga tidak ditulis di file. Image yang dipin belum punya harga GPT-6.2 di cost map bawaannya, jadi spend model ini tercatat $0 sampai harganya diisi.
+Edit `deploy/litellm/config.yaml`, lalu restart litellm. `make up` saja tidak cukup, karena container tidak dibuat ulang bila hanya isi file yang berubah:
+
+```sh
+docker compose -p llm-gateway-vm -f deploy/compose.yaml -f deploy/compose.vm.yaml --env-file deploy/env/vm.env restart litellm
+```
+
+Untuk lokal, ganti `vm` dengan `local`. Model dari file ini tidak bisa diedit atau dihapus di UI. Model yang ditambahkan lewat UI tetap tersimpan di database. Harga tidak ditulis di file. Image yang dipin belum punya harga `gpt-6.2-astra`, `gpt-6.2-sol`, dan `gpt-6.1-terra` di cost map bawaannya, jadi spend ketiganya tercatat $0 sampai harganya diisi di UI. Harga `gpt-6-luna` sudah ada di cost map bawaan.
 
 Redis langsung terpakai lewat env `REDIS_*` (lihat bagian "Aktifkan Redis"). Untuk menjalankan perintah di bagian itu secara lokal, ganti `llm-gateway-vm`, `compose.vm.yaml`, dan `vm.env` dengan `llm-gateway-local`, `compose.local.yaml`, dan `local.env`.
 
