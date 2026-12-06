@@ -57,6 +57,10 @@ Dua pemeriksaan, keduanya perlu:
 
 Bila pemeriksaan pertama gagal, LiteLLM tetap hidup dan diam-diam memakai memori, sehingga budget dan rate limit tidak dibagi lewat Redis. Periksa keduanya setiap kali stack dinyalakan.
 
+## Scan kerentanan
+
+`make scan` menjalankan Trivy (lewat Docker) untuk semua image di compose dan menampilkan temuan HIGH/CRITICAL yang sudah punya perbaikan. Hasilnya hanya laporan; `make scan STRICT=1` keluar dengan error bila ada temuan. Database kerentanan di-cache di `var/trivy-cache`, dan scan butuh internet untuk mengunduhnya serta menarik metadata image.
+
 ## Backup
 
 ```sh
