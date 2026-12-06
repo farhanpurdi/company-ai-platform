@@ -16,15 +16,9 @@ Buka `http://127.0.0.1:4000/ui`. Login dengan username `admin` dan password `LIT
 
 ## Mengubah daftar model
 
-Edit `deploy/litellm/config.yaml`, lalu restart litellm. `make up` saja tidak cukup, karena container tidak dibuat ulang bila hanya isi file yang berubah:
+Edit `deploy/litellm/config.yaml`, lalu `make up` (atau `make up ENV=vm`). Makefile meneruskan checksum file ini ke container, jadi litellm dibuat ulang hanya bila file berubah. Model dari file ini tidak bisa diedit atau dihapus di UI. Model yang ditambahkan lewat UI tetap tersimpan di database. Harga tidak ditulis di file. Image yang dipin belum punya harga `gpt-6.2-astra`, `gpt-6.2-sol`, dan `gpt-6.1-terra` di cost map bawaannya, jadi spend ketiganya tercatat $0 sampai harganya diisi di UI. Harga `gpt-6-luna` sudah ada di cost map bawaan.
 
-```sh
-docker compose -p llm-gateway-vm -f deploy/compose.yaml -f deploy/compose.vm.yaml --env-file deploy/env/vm.env restart litellm
-```
-
-Untuk lokal, ganti `vm` dengan `local`. Model dari file ini tidak bisa diedit atau dihapus di UI. Model yang ditambahkan lewat UI tetap tersimpan di database. Harga tidak ditulis di file. Image yang dipin belum punya harga `gpt-6.2-astra`, `gpt-6.2-sol`, dan `gpt-6.1-terra` di cost map bawaannya, jadi spend ketiganya tercatat $0 sampai harganya diisi di UI. Harga `gpt-6-luna` sudah ada di cost map bawaan.
-
-Redis langsung terpakai lewat env `REDIS_*` (lihat bagian "Aktifkan Redis"). Untuk menjalankan perintah di bagian itu secara lokal, ganti `llm-gateway-vm`, `compose.vm.yaml`, dan `vm.env` dengan `llm-gateway-local`, `compose.local.yaml`, dan `local.env`.
+Redis langsung terpakai lewat env `REDIS_*`, tanpa langkah tambahan (lihat bagian "Cek Redis"). Untuk menjalankan perintah `docker compose` di README ini secara lokal, ganti `llm-gateway-vm`, `compose.vm.yaml`, dan `vm.env` dengan `llm-gateway-local`, `compose.local.yaml`, dan `local.env`.
 
 Perintah lain: `make ps`, `make logs ARGS=litellm`, `make down`, `make config`. `make down` tidak menghapus volume.
 
@@ -32,33 +26,13 @@ Perintah lain: `make ps`, `make logs ARGS=litellm`, `make down`, `make config`. 
 
 1. Salin `deploy/env/vm.env.example` ke `deploy/env/vm.env`, isi dari secret manager (termasuk `OPENAI_API_KEY`), lalu `chmod 600 deploy/env/vm.env`.
 2. `make up ENV=vm`.
-3. Cek log `coordination_redis` (bagian "Aktifkan Redis").
+3. Cek Redis (bagian "Cek Redis").
+
+Untuk update berikutnya cukup `git pull && make up ENV=vm`.
 
 Login `/ui` di VM memakai `UI_USERNAME` dan `UI_PASSWORD` dari `deploy/env/vm.env`, bukan master key. `UI_PASSWORD` wajib diisi; `make up ENV=vm` gagal bila kosong. Setelah mengganti password, jalankan `make up ENV=vm` lagi agar container litellm dibuat ulang.
 
 Data (key, team, spend) ada di volume `llm-gateway-vm_pgdata`. Jangan `down -v`.
-
-## Aktifkan Redis (opsional, sekali)
-
-Karena litellm dijalankan dengan `config.yaml`, LiteLLM langsung memakai Redis dari env `REDIS_*`. Log start menampilkan `coordination_redis: using a standalone Redis built from REDIS_* environment variables`. Langkah di bawah tidak wajib, tetapi menyimpan pengaturan yang sama ke database agar Redis tetap terpakai bila `config.yaml` dibuang lagi. Bila sudah disimpan, log menampilkan `using the standalone Redis saved in the database`. Password tidak disimpan di database:
-
-```sh
-docker compose -p llm-gateway-vm -f deploy/compose.yaml -f deploy/compose.vm.yaml --env-file deploy/env/vm.env exec -T litellm python - <<'PY'
-import json, os, urllib.request
-body = {"settings": {"host": "os.environ/REDIS_HOST", "port": "os.environ/REDIS_PORT", "password": "os.environ/REDIS_PASSWORD"}}
-req = urllib.request.Request("http://localhost:4000/coordination_redis/settings", data=json.dumps(body).encode(),
-    headers={"Authorization": "Bearer " + os.environ["LITELLM_MASTER_KEY"], "Content-Type": "application/json"}, method="POST")
-print(urllib.request.urlopen(req).read().decode())
-PY
-```
-
-Pengaturan ini hanya dibaca saat start, dan `make up` tidak me-restart container yang tidak berubah. Restart litellm:
-
-```sh
-docker compose -p llm-gateway-vm -f deploy/compose.yaml -f deploy/compose.vm.yaml --env-file deploy/env/vm.env restart litellm
-```
-
-Skrip ini membaca master key dari env container dan tidak mencetaknya. Lakukan ulang hanya bila database baru.
 
 ## Matikan login `UI_USERNAME`/`UI_PASSWORD` (opsional)
 
@@ -76,18 +50,34 @@ print(urllib.request.urlopen(req).read().decode())
 PY
 ```
 
-Pengaturan dibaca saat start, jadi restart litellm (perintah restart di bagian "Aktifkan Redis"). Cek: login `/ui` dengan `UI_USERNAME`/`UI_PASSWORD` harus ditolak, dan login dengan user Proxy Admin tadi harus berhasil.
+Pengaturan dibaca saat start, dan `make up` tidak me-restart container yang tidak berubah. Restart litellm:
+
+```sh
+docker compose -p llm-gateway-vm -f deploy/compose.yaml -f deploy/compose.vm.yaml --env-file deploy/env/vm.env restart litellm
+```
+
+Skrip ini membaca master key dari env container dan tidak mencetaknya. Cek: login `/ui` dengan `UI_USERNAME`/`UI_PASSWORD` harus ditolak, dan login dengan user Proxy Admin tadi harus berhasil.
 
 Bila terkunci, master key tetap bisa dipakai lewat API. Jalankan skrip yang sama dengan `"field_value": False`, lalu restart litellm.
 
 ## Cek Redis
 
-Dua pemeriksaan, keduanya perlu:
+Karena litellm dijalankan dengan `config.yaml`, LiteLLM membangun koneksi Redis untuk spend, budget, dan rate limit dari env `REDIS_*`. Tidak ada pengaturan yang perlu disimpan ke database. Dua pemeriksaan, keduanya perlu:
 
-1. **Pengaturan terbaca saat start.** Log litellm harus menampilkan `coordination_redis: using the standalone Redis saved in the database` (`make logs ARGS=litellm ENV=vm`, lalu cari `coordination_redis`). Baris ini muncul walau Redis mati atau password salah, jadi belum membuktikan koneksi.
-2. **Redis terjangkau.** Jalankan skrip di atas dengan URL `http://localhost:4000/coordination_redis/settings/test` (bukan `/settings`). Hasil yang benar: `{"status":"healthy","error":null}`.
+1. **Pengaturan terbaca saat start.** Jalankan `make logs ARGS=litellm ENV=vm`, lalu cari `coordination_redis`. Harus ada `using a standalone Redis built from REDIS_* environment variables`. Bila database lama pernah menyimpan pengaturan Redis, baris berikutnya `using the standalone Redis saved in the database` juga wajar, karena nilainya sama (`os.environ/REDIS_*`). Baris ini muncul walau Redis mati atau password salah, jadi belum membuktikan koneksi.
+2. **Redis terjangkau.** Hasil yang benar: `{"status":"healthy","error":null}`.
 
-Bila pemeriksaan pertama gagal, LiteLLM tetap hidup dan diam-diam memakai memori, sehingga budget dan rate limit tidak dibagi lewat Redis. Periksa keduanya setiap kali stack dinyalakan.
+```sh
+docker compose -p llm-gateway-vm -f deploy/compose.yaml -f deploy/compose.vm.yaml --env-file deploy/env/vm.env exec -T litellm python - <<'PY'
+import json, os, urllib.request
+body = {"settings": {"host": "os.environ/REDIS_HOST", "port": "os.environ/REDIS_PORT", "password": "os.environ/REDIS_PASSWORD"}}
+req = urllib.request.Request("http://localhost:4000/coordination_redis/settings/test", data=json.dumps(body).encode(),
+    headers={"Authorization": "Bearer " + os.environ["LITELLM_MASTER_KEY"], "Content-Type": "application/json"}, method="POST")
+print(urllib.request.urlopen(req).read().decode())
+PY
+```
+
+Bila Redis tidak terjangkau, LiteLLM tetap hidup dan diam-diam memakai memori, sehingga budget dan rate limit tidak dibagi lewat Redis. Periksa keduanya setiap kali stack dinyalakan.
 
 ## Scan kerentanan
 

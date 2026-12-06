@@ -1,5 +1,8 @@
 # Profile: local or vm.
 ENV ?= local
+# Checksum of config.yaml, passed to the litellm container so `make up` recreates
+# it when the model list changes (a bind-mounted file change alone does not).
+export LITELLM_CONFIG_CKSUM := $(shell cksum < deploy/litellm/config.yaml | cut -d' ' -f1)
 COMPOSE = docker compose -p llm-gateway-$(ENV) -f deploy/compose.yaml -f deploy/compose.$(ENV).yaml --env-file deploy/env/$(ENV).env
 
 .PHONY: init-local up down ps logs config hooks scan

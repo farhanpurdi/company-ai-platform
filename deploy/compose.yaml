@@ -21,6 +21,9 @@ services:
       # Referenced by config.yaml as os.environ/OPENAI_API_KEY. Optional so the
       # stack still starts without it; calls to the OpenAI models then fail.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # Set by the Makefile from config.yaml; a new value makes `make up`
+      # recreate litellm so model list changes are picked up.
+      LITELLM_CONFIG_CKSUM: ${LITELLM_CONFIG_CKSUM:-}
       # The coordination_redis setting saved once in the DB (README) points at
       # these via os.environ/REDIS_*, so no secret is stored in the DB.
       REDIS_HOST: redis

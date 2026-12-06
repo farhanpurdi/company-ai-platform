@@ -2,7 +2,7 @@
 # keys, budgets and other settings stay in the Admin UI (/ui).
 # The provider key comes from the env (OPENAI_API_KEY), never from this file.
 # Models from this file show up in /ui but cannot be edited there; change them
-# here, then restart litellm (README, "Mengubah daftar model").
+# here and run `make up` again (it recreates litellm when this file changes).
 
 model_list:
   - model_name: gpt-6.2-astra
