@@ -24,6 +24,8 @@ Perintah lain: `make ps`, `make logs ARGS=litellm`, `make down`, `make config`. 
 2. `make up ENV=vm`.
 3. Aktifkan Redis (bagian di bawah) pada database baru.
 
+Login `/ui` di VM memakai `UI_USERNAME` dan `UI_PASSWORD` dari `deploy/env/vm.env`, bukan master key. `UI_PASSWORD` wajib diisi; `make up ENV=vm` gagal bila kosong. Setelah mengganti password, jalankan `make up ENV=vm` lagi agar container litellm dibuat ulang.
+
 Data (key, team, spend) ada di volume `llm-gateway-vm_pgdata`. Jangan `down -v`.
 
 ## Aktifkan Redis (sekali)

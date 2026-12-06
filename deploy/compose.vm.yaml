@@ -3,5 +3,10 @@
 
 services:
   litellm:
+    environment:
+      # Admin UI login on the VM uses its own password instead of the master key,
+      # so operators who only need /ui never hold the master key.
+      UI_USERNAME: ${UI_USERNAME:-admin}
+      UI_PASSWORD: ${UI_PASSWORD:?UI_PASSWORD belum diisi}
     ports:
       - "${LITELLM_PORT:-4000}:4000"

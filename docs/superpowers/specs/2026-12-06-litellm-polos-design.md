@@ -9,7 +9,7 @@ Pemilik repo ingin repo ini hanya menjalankan LiteLLM apa adanya. Model, provide
 ## Tujuan
 
 - Stack: satu container `litellm`, plus `postgres` dan `redis`. Tanpa `config.yaml`.
-- Env hanya berisi `LITELLM_MASTER_KEY`, `LITELLM_SALT_KEY`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `DATABASE_URL`, dan `LITELLM_PORT`.
+- Env hanya berisi `LITELLM_MASTER_KEY`, `LITELLM_SALT_KEY`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `DATABASE_URL`, dan `LITELLM_PORT`, ditambah `UI_USERNAME` dan `UI_PASSWORD` khusus profil VM (login `/ui` tanpa master key).
 - Data VM yang sudah ada (key, team, spend) tetap terpakai.
 
 ## Bukan tujuan
