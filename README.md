@@ -1,6 +1,6 @@
 # LiteLLM Gateway
 
-LiteLLM Proxy apa adanya: satu container `litellm`, ditambah Postgres dan Redis. Tidak ada file konfigurasi. Model, provider key, team, member, virtual key, dan budget diatur lewat Admin UI di `/ui`.
+LiteLLM Proxy apa adanya: satu container `litellm`, ditambah Postgres dan Redis. `deploy/litellm/config.yaml` hanya berisi daftar model (GPT-6.2: `gpt-6.2-astra` dan `gpt-6.2-sol`), tanpa harga. Provider key diambil dari env `OPENAI_API_KEY`. Harga, team, member, virtual key, budget, dan model tambahan diatur lewat Admin UI di `/ui`.
 
 Desain: `docs/superpowers/specs/2026-12-06-litellm-polos-design.md`.
 
@@ -12,25 +12,29 @@ make init-local    # sekali; menolak menimpa deploy/env/local.env
 make up
 ```
 
-Buka `http://127.0.0.1:4000/ui`. Login dengan username `admin` dan password `LITELLM_MASTER_KEY` (dari `deploy/env/local.env`). Tambahkan model dan provider key di UI.
+Buka `http://127.0.0.1:4000/ui`. Login dengan username `admin` dan password `LITELLM_MASTER_KEY` (dari `deploy/env/local.env`). Model dari `config.yaml` langsung muncul di UI. Untuk memakainya, tambahkan `OPENAI_API_KEY=...` ke `deploy/env/local.env`, lalu `make up` lagi.
 
-Redis tidak terpakai sampai pengaturannya disimpan sekali ke database. Di lokal itu opsional, kecuali Anda menguji budget atau rate limit. Langkahnya ada di bagian "Aktifkan Redis"; ganti `llm-gateway-vm`, `compose.vm.yaml`, dan `vm.env` dengan `llm-gateway-local`, `compose.local.yaml`, dan `local.env`.
+## Mengubah daftar model
+
+Edit `deploy/litellm/config.yaml`, lalu `make up` (atau `make up ENV=vm`). Model dari file ini tidak bisa diedit atau dihapus di UI. Model yang ditambahkan lewat UI tetap tersimpan di database. Harga tidak ditulis di file. Image yang dipin belum punya harga GPT-6.2 di cost map bawaannya, jadi spend model ini tercatat $0 sampai harganya diisi.
+
+Redis langsung terpakai lewat env `REDIS_*` (lihat bagian "Aktifkan Redis"). Untuk menjalankan perintah di bagian itu secara lokal, ganti `llm-gateway-vm`, `compose.vm.yaml`, dan `vm.env` dengan `llm-gateway-local`, `compose.local.yaml`, dan `local.env`.
 
 Perintah lain: `make ps`, `make logs ARGS=litellm`, `make down`, `make config`. `make down` tidak menghapus volume.
 
 ## VM
 
-1. Salin `deploy/env/vm.env.example` ke `deploy/env/vm.env`, isi dari secret manager, lalu `chmod 600 deploy/env/vm.env`.
+1. Salin `deploy/env/vm.env.example` ke `deploy/env/vm.env`, isi dari secret manager (termasuk `OPENAI_API_KEY`), lalu `chmod 600 deploy/env/vm.env`.
 2. `make up ENV=vm`.
-3. Aktifkan Redis (bagian di bawah) pada database baru.
+3. Cek log `coordination_redis` (bagian "Aktifkan Redis").
 
 Login `/ui` di VM memakai `UI_USERNAME` dan `UI_PASSWORD` dari `deploy/env/vm.env`, bukan master key. `UI_PASSWORD` wajib diisi; `make up ENV=vm` gagal bila kosong. Setelah mengganti password, jalankan `make up ENV=vm` lagi agar container litellm dibuat ulang.
 
 Data (key, team, spend) ada di volume `llm-gateway-vm_pgdata`. Jangan `down -v`.
 
-## Aktifkan Redis (sekali)
+## Aktifkan Redis (opsional, sekali)
 
-Tanpa file konfigurasi, LiteLLM tidak membaca `REDIS_*` sendiri, sehingga hitungan spend, budget, dan rate limit hanya ada di memori. Simpan pengaturan koordinasi Redis ke database, merujuk ke env container (password tidak disimpan di database):
+Karena litellm dijalankan dengan `config.yaml`, LiteLLM langsung memakai Redis dari env `REDIS_*`. Log start menampilkan `coordination_redis: using a standalone Redis built from REDIS_* environment variables`. Langkah di bawah tidak wajib, tetapi menyimpan pengaturan yang sama ke database agar Redis tetap terpakai bila `config.yaml` dibuang lagi. Bila sudah disimpan, log menampilkan `using the standalone Redis saved in the database`. Password tidak disimpan di database:
 
 ```sh
 docker compose -p llm-gateway-vm -f deploy/compose.yaml -f deploy/compose.vm.yaml --env-file deploy/env/vm.env exec -T litellm python - <<'PY'
@@ -94,7 +98,7 @@ Dump berisi hash key, kredensial provider (terenkripsi), email, dan spend; izinn
 ## Keterbatasan yang diterima
 
 - `fail_closed_budget_enforcement` mati: request paralel bisa melewati budget.
-- Harga per token dan pengaturan logging diisi di UI per model, tidak lagi dipin di repo.
+- Harga per token dan pengaturan logging tidak dipin di repo; `config.yaml` hanya berisi daftar model.
 - Tidak ada `/metrics` Prometheus untuk DevOps, kecuali diaktifkan lagi lewat UI.
 - Tidak ada jejak audit di git maupun `var/audit.log`.
 - Tidak ada TLS atau reverse proxy; itu urusan DevOps.
