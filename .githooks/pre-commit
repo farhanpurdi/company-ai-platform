@@ -31,7 +31,7 @@ fi
 : >"$work/secrets"
 for env_file in deploy/env/*.env; do
 	[ -f "$env_file" ] || continue
-	sed -n -E 's/^(LITELLM_MASTER_KEY|LITELLM_SALT_KEY|OPENAI_API_KEY|POSTGRES_PASSWORD|REDIS_PASSWORD)=//p' "$env_file" |
+	sed -n -E 's/^(LITELLM_MASTER_KEY|LITELLM_SALT_KEY|OPENAI_API_KEY|POSTGRES_PASSWORD|REDIS_PASSWORD|UI_PASSWORD)=//p' "$env_file" |
 		sed -e 's/\r$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/" | grep -v '^$' >>"$work/secrets" || true
 done
 if [ -s "$work/secrets" ] && grep -qF -f "$work/secrets" "$work/added"; then
