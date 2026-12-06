@@ -20,7 +20,8 @@ Bila kode dan desain berbeda, tanyakan dulu.
 - Daftar model OpenAI (GPT-6.2 Astra/Sol, GPT-6.1 Terra, GPT-6 Luna) ada di `deploy/litellm/config.yaml`, tanpa harga. Provider key diambil lewat `os.environ/OPENAI_API_KEY`. Team, member, key, budget, harga, dan model tambahan diatur di Admin UI (`/ui`).
 - Host cukup Docker dan make. Jangan memasang dependensi ke host.
 - Aktifkan hook pre-commit sekali per clone dengan `make hooks`. Hook menolak file env/`var/`/`deploy/certs/`, key mentah, dan skrip shell yang rusak.
-- Redis dipakai lewat pengaturan `coordination_redis` di database (lihat `README.md`). Setelah menyalakan stack, cek log `coordination_redis`.
+- Redis dibaca LiteLLM dari env `REDIS_*` karena litellm berjalan dengan `config.yaml`. Setelah menyalakan stack, cek log `coordination_redis` (lihat "Cek Redis" di `README.md`).
+- Setelah mengubah `config.yaml`, cukup `make up`. Makefile meneruskan checksum file itu, jadi litellm dibuat ulang hanya bila file berubah.
 
 ## Konvensi
 
