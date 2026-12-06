@@ -1,6 +1,6 @@
 # LiteLLM Gateway
 
-Repo gateway LLM internal berbasis LiteLLM Proxy polos (satu `litellm`, Postgres, Redis; tanpa file konfigurasi). Sumber kebenaran: `docs/superpowers/specs/2026-12-06-litellm-polos-design.md`. Cara menjalankan dan operasi ada di `README.md`.
+Repo gateway LLM internal berbasis LiteLLM Proxy polos (satu `litellm`, Postgres, Redis; `deploy/litellm/config.yaml` hanya berisi daftar model). Sumber kebenaran: `docs/superpowers/specs/2026-12-06-litellm-polos-design.md`. Cara menjalankan dan operasi ada di `README.md`.
 
 Bila kode dan desain berbeda, tanyakan dulu.
 
@@ -17,10 +17,10 @@ Bila kode dan desain berbeda, tanyakan dulu.
 
 ## Cara kerja
 
-- Model, provider key, team, member, key, dan budget diatur di Admin UI (`/ui`), bukan lewat file.
+- Daftar model OpenAI (GPT-6.2 Astra/Sol, GPT-6.1 Terra, GPT-6 Luna) ada di `deploy/litellm/config.yaml`, tanpa harga. Provider key diambil lewat `os.environ/OPENAI_API_KEY`. Team, member, key, budget, harga, dan model tambahan diatur di Admin UI (`/ui`).
 - Host cukup Docker dan make. Jangan memasang dependensi ke host.
 - Aktifkan hook pre-commit sekali per clone dengan `make hooks`. Hook menolak file env/`var/`/`deploy/certs/`, key mentah, dan skrip shell yang rusak.
-- Tanpa file konfigurasi, Redis dipakai lewat pengaturan `coordination_redis` di database (lihat `README.md`). Setelah menyalakan stack, cek log `coordination_redis`.
+- Redis dipakai lewat pengaturan `coordination_redis` di database (lihat `README.md`). Setelah menyalakan stack, cek log `coordination_redis`.
 
 ## Konvensi
 

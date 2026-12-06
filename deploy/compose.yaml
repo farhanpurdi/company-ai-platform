@@ -1,23 +1,28 @@
 # Core services shared by every profile. Run through the Makefile, which adds
 # the profile overlay (compose.local.yaml or compose.vm.yaml) and its env file.
 #
-# Plain LiteLLM, no config file. Models, provider keys, teams, members, virtual
-# keys and budgets live in the database and are managed in the Admin UI (/ui).
+# Plain LiteLLM. deploy/litellm/config.yaml holds only the model list; prices,
+# teams, members, virtual keys and budgets live in the database and are managed
+# in the Admin UI (/ui).
 
 services:
   litellm:
     # Pinned by index digest.
     image: ghcr.io/berriai/litellm:v1.108.26@sha256:ec551cfe56c7c3366279f0b711afd813ed27c5d190cd23b48160f2d15ced1fdf
-    command: ["--port", "4000"]
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
     environment:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY belum diisi}
       LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?LITELLM_SALT_KEY belum diisi}
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL belum diisi}
-      # Models are read from and written to the database, not from a file.
+      # Models from config.yaml plus models added in /ui (stored in the database).
       STORE_MODEL_IN_DB: "True"
-      # Without a config file LiteLLM does NOT read these on its own. The
-      # coordination_redis setting saved once in the DB (README) points at them
-      # via os.environ/REDIS_*, so no secret is stored in the DB.
+      # Referenced by config.yaml as os.environ/OPENAI_API_KEY. Optional so the
+      # stack still starts without it; calls to the OpenAI models then fail.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # The coordination_redis setting saved once in the DB (README) points at
+      # these via os.environ/REDIS_*, so no secret is stored in the DB.
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD belum diisi}

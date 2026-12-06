@@ -61,3 +61,14 @@ Pemilik repo ingin repo ini hanya menjalankan LiteLLM apa adanya. Model, provide
 
 - Isi persis README dan `CLAUDE.md`.
 - Verifikasi: `docker compose config -q` lulus untuk kedua profil, dan stack lokal hidup sehat dengan `/ui` bisa dibuka. Bila pemilik repo mengizinkan, cek juga di log bahwa Redis terpakai.
+
+## Revisi 2026-12-06: `config.yaml` khusus daftar model
+
+Pemilik repo meminta `config.yaml` dikembalikan untuk mendaftarkan semua model GPT-6.2 saat container dijalankan, **tanpa harga**. Lalu ditambah GPT-6.1 Terra dan GPT-6 Luna. Ini mengubah tujuan "Tanpa `config.yaml`" dan butir compose "tanpa `--config`" di atas.
+
+- `deploy/litellm/config.yaml` hanya berisi `model_list`: `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, dan `gpt-6-luna` (`openai/<id>`), semuanya dengan `api_key: os.environ/OPENAI_API_KEY`. Tidak ada `general_settings`, `litellm_settings`, atau harga.
+- `deploy/compose.yaml`: litellm dijalankan dengan `--config /app/config.yaml`, file di-mount read-only, `STORE_MODEL_IN_DB=True` tetap, dan `OPENAI_API_KEY` diteruskan dari env (opsional, `${OPENAI_API_KEY:-}`).
+- `OPENAI_API_KEY` kembali ke `vm.env.example`, dan ke `local.env.example` sebagai baris opsional. `init-local.sh` tidak diubah.
+- Team, member, key, budget, harga, dan model tambahan tetap diatur di `/ui`. Model dari file tidak bisa diedit di UI.
+- Efek samping (diverifikasi pada v1.108.26): dengan file config, LiteLLM membangun `coordination_redis` dari env `REDIS_*` tanpa langkah DB. Pengaturan di DB, bila ada, tetap diutamakan. Langkah `POST /coordination_redis/settings` jadi opsional.
+- Konsekuensi: cost map bawaan image v1.108.26 belum punya entri `openai` untuk `gpt-6.2-astra`, `gpt-6.2-sol`, dan `gpt-6.1-terra`, jadi spend ketiganya tercatat $0 sampai harga diisi. `gpt-6-luna` sudah punya harga di cost map bawaan.
