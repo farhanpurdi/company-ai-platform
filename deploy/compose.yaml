@@ -9,9 +9,12 @@ services:
   litellm:
     # Pinned by index digest.
     image: ghcr.io/berriai/litellm:v1.108.26@sha256:ec551cfe56c7c3366279f0b711afd813ed27c5d190cd23b48160f2d15ced1fdf
-    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    command: ["--config", "/app/litellm/config.yaml", "--port", "4000"]
     volumes:
-      - ./litellm/config.yaml:/app/config.yaml:ro
+      # Mount the directory, not the single file: git replaces config.yaml on
+      # checkout/pull, and a single-file bind mount keeps pointing at the old,
+      # deleted file (Docker Desktop then fails to open it at all).
+      - ./litellm:/app/litellm:ro
     environment:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY belum diisi}
       LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?LITELLM_SALT_KEY belum diisi}
