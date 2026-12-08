@@ -16,7 +16,7 @@ Buka `http://127.0.0.1:4000/ui`. Login dengan username `admin` dan password `LIT
 
 ## Mengubah daftar model
 
-Edit `deploy/litellm/config.yaml`, lalu `make up` (atau `make up ENV=vm`). Makefile meneruskan checksum file ini ke container, jadi litellm dibuat ulang hanya bila file berubah. Model dari file ini tidak bisa diedit atau dihapus di UI. Model yang ditambahkan lewat UI tetap tersimpan di database. Harga tidak ditulis di file. Image yang dipin belum punya harga `gpt-6.2-astra`, `gpt-6.2-sol`, dan `gpt-6.1-terra` di cost map bawaannya, jadi spend ketiganya tercatat $0 sampai harganya diisi di UI. Harga `gpt-6-luna` sudah ada di cost map bawaan.
+Edit `deploy/litellm/config.yaml`, lalu `make up` (atau `make up ENV=vm`). Makefile meneruskan checksum file ini ke container, jadi litellm dibuat ulang hanya bila file berubah. Model dari file ini tidak bisa diedit atau dihapus di UI. Model yang ditambahkan lewat UI tetap tersimpan di database. Harga tidak ditulis di file; keempat model sudah punya harga dan level reasoning effort di cost map bawaan image yang dipin. Effort `max` disembunyikan lewat `model_info` karena OpenAI hanya menerimanya di Responses API, sedangkan model ini dipanggil lewat chat completions.
 
 Redis langsung terpakai lewat env `REDIS_*`, tanpa langkah tambahan (lihat bagian "Cek Redis"). Untuk menjalankan perintah `docker compose` di README ini secara lokal, ganti `llm-gateway-vm`, `compose.vm.yaml`, dan `vm.env` dengan `llm-gateway-local`, `compose.local.yaml`, dan `local.env`.
 
