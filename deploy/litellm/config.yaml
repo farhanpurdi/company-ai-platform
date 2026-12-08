@@ -4,23 +4,36 @@
 # Models from this file show up in /ui but cannot be edited there; change them
 # here and run `make up` again (it recreates litellm when this file changes).
 
+# supports_max_reasoning_effort: false hides effort "max" from clients such as
+# opencode-plugin-litellm. The cost map marks it supported, but OpenAI only
+# accepts max on the Responses API and these models run on chat completions,
+# where it returns 400.
+
 model_list:
   - model_name: gpt-6.2-astra
     litellm_params:
       model: openai/gpt-6.2-astra
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_max_reasoning_effort: false
 
   - model_name: gpt-6.2-sol
     litellm_params:
       model: openai/gpt-6.2-sol
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_max_reasoning_effort: false
 
   - model_name: gpt-6.1-terra
     litellm_params:
       model: openai/gpt-6.1-terra
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_max_reasoning_effort: false
 
   - model_name: gpt-6-luna
     litellm_params:
       model: openai/gpt-6-luna
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_max_reasoning_effort: false

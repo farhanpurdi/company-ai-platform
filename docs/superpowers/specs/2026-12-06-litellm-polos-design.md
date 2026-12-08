@@ -44,7 +44,7 @@ Pemilik repo ingin repo ini hanya menjalankan LiteLLM apa adanya. Model, provide
 - `docs/` kecuali folder `docs/superpowers/`
 
 **Disisakan dan dirampingkan:**
-- `deploy/compose.yaml`: service `litellm` (image `v1.108.26`, jalur LTS 1.108, dipin dengan index digest, tanpa `--config`, env `STORE_MODEL_IN_DB=True`, `REDIS_*`, `LITELLM_LOG=INFO`), `postgres`, dan `redis`. Volume `pgdata` tetap.
+- `deploy/compose.yaml`: service `litellm` (image `v1.112.3`, dipilih keluar dari jalur LTS 1.108 pada 2026-12-08 karena LTS belum memuat `gpt-6.2-astra`, `gpt-6.2-sol`, dan `gpt-6.1-terra` di cost map bawaannya, dipin dengan index digest, tanpa `--config`, env `STORE_MODEL_IN_DB=True`, `REDIS_*`, `LITELLM_LOG=INFO`), `postgres`, dan `redis`. Volume `pgdata` tetap.
 - `deploy/compose.vm.yaml`: port `${LITELLM_PORT:-4000}`. `deploy/compose.local.yaml`: hanya port `127.0.0.1:${LITELLM_PORT:-4000}`, tanpa mock upstream dan `tools`.
 - `deploy/env/*.env.example` dan `scripts/init-local.sh`: tanpa `OPENAI_API_KEY`, `OPENAI_API_BASE`, `LLM_HOST`, atau `LLM_ADMIN_HOST`.
 - Makefile: `up`, `down`, `ps`, `logs`, `init-local`, `hooks`. `ENV` dan nama project tetap sama.
@@ -71,5 +71,5 @@ Pemilik repo meminta `config.yaml` dikembalikan untuk mendaftarkan semua model G
 - `OPENAI_API_KEY` kembali ke `vm.env.example`, dan ke `local.env.example` sebagai baris opsional. `init-local.sh` tidak diubah.
 - Team, member, key, budget, harga, dan model tambahan tetap diatur di `/ui`. Model dari file tidak bisa diedit di UI.
 - Efek samping (diverifikasi pada v1.108.26): dengan file config, LiteLLM membangun `coordination_redis` dari env `REDIS_*` tanpa langkah DB. Pengaturan di DB, bila ada, tetap diutamakan. Langkah `POST /coordination_redis/settings` tidak diperlukan lagi dan dihapus dari README.
-- Konsekuensi: cost map bawaan image v1.108.26 belum punya entri `openai` untuk `gpt-6.2-astra`, `gpt-6.2-sol`, dan `gpt-6.1-terra`, jadi spend ketiganya tercatat $0 sampai harga diisi. `gpt-6-luna` sudah punya harga di cost map bawaan.
+- Konsekuensi (2026-12-08): sejak v1.112.3, cost map bawaan memuat harga dan level reasoning effort keempat model, termasuk `xhigh`. Di v1.108.26 ketiga model GPT-6.x tidak ada, sehingga spend tercatat $0 dan `xhigh` ditolak LiteLLM. `config.yaml` hanya menambah `model_info.supports_max_reasoning_effort: false`, karena OpenAI menolak `max` di chat completions; tanpa itu opencode-plugin-litellm menawarkan `max`.
 - Makefile mengekspor `LITELLM_CONFIG_CKSUM` (`cksum` dari `config.yaml`) ke env container litellm. Akibatnya `make up` membuat ulang litellm hanya bila `config.yaml` berubah, dan update di server cukup `git pull && make up ENV=vm`.
