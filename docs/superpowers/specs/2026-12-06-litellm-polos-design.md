@@ -44,7 +44,7 @@ Pemilik repo ingin repo ini hanya menjalankan LiteLLM apa adanya. Model, provide
 - `docs/` kecuali folder `docs/superpowers/`
 
 **Disisakan dan dirampingkan:**
-- `deploy/compose.yaml`: service `litellm` (image `v1.112.3`, dipilih keluar dari jalur LTS 1.108 pada 2026-12-08 karena LTS belum memuat `gpt-6.2-astra`, `gpt-6.2-sol`, dan `gpt-6.1-terra` di cost map bawaannya, dipin dengan index digest, tanpa `--config`, env `STORE_MODEL_IN_DB=True`, `REDIS_*`, `LITELLM_LOG=INFO`), `postgres`, dan `redis`. Volume `pgdata` tetap.
+- `deploy/compose.yaml`: service `litellm` (image `v1.114.2`, dinaikkan dari `v1.112.3` pada 2026-12-25 untuk menutup advisory keamanan Desember 2026 seperti GHSA-6g5v-v6mm-qqfv dan GHSA-w3rf-r5cc-8jcg; keluar dari jalur LTS 1.108 sejak 2026-12-08 karena LTS belum memuat `gpt-6.2-astra`, `gpt-6.2-sol`, dan `gpt-6.1-terra` di cost map bawaannya, dipin dengan index digest, tanpa `--config`, env `STORE_MODEL_IN_DB=True`, `REDIS_*`, `LITELLM_LOG=INFO`), `postgres`, dan `redis`. Volume `pgdata` tetap.
 - `deploy/compose.vm.yaml`: port `${LITELLM_PORT:-4000}`. `deploy/compose.local.yaml`: hanya port `127.0.0.1:${LITELLM_PORT:-4000}`, tanpa mock upstream dan `tools`.
 - `deploy/env/*.env.example` dan `scripts/init-local.sh`: tanpa `OPENAI_API_KEY`, `OPENAI_API_BASE`, `LLM_HOST`, atau `LLM_ADMIN_HOST`.
 - Makefile: `up`, `down`, `ps`, `logs`, `init-local`, `hooks`. `ENV` dan nama project tetap sama.
