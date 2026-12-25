@@ -8,7 +8,7 @@
 services:
   litellm:
     # Pinned by index digest.
-    image: ghcr.io/berriai/litellm:v1.112.3@sha256:316c6ca078b508527a05db43293262aef49b13b1e018259c7628bfc9f5c25799
+    image: ghcr.io/berriai/litellm:v1.114.2@sha256:bbd6a42197374609fba9da8ca2e4a48d96cae2c60662d94ecd4627fe3481bec3
     command: ["--config", "/app/litellm/config.yaml", "--port", "4000"]
     volumes:
       # Mount the directory, not the single file: git replaces config.yaml on
